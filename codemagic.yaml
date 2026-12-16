@@ -102,13 +102,20 @@ workflows:
           fi
 
           cd "$CM_BUILD_DIR"
-          rm -rf Payload 绘漫岛-unsigned.ipa
+          rm -rf Payload 绘漫岛-unsigned.ipa hmd-unsigned.ipa hmd-unsigned.zip
           mkdir -p Payload
           echo "Packaging src/$APP (exec=$EXEC_NAME)"
           cp -R "src/$APP" Payload/
           zip -qry 绘漫岛-unsigned.ipa Payload
           ls -lh 绘漫岛-unsigned.ipa
 
+          # 🔴 中文 artifact 名会被 Codemagic 吃掉（变成 -unsigned.ipa），
+          #    本机的直链下载通道对这个名字不稳定；改打一个全 ASCII 的 zip，
+          #    走已验证可用的 zip artifact 通道，zip 里放 IPA，落地后本地直接解包重签。
+          cp 绘漫岛-unsigned.ipa hmd-unsigned.ipa
+          zip -qry hmd-unsigned.zip hmd-unsigned.ipa
+          ls -lh hmd-unsigned.zip
+
     artifacts:
-      - 绘漫岛-unsigned.ipa
+      - hmd-unsigned.zip
       - build.log
